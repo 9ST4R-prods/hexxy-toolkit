@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hexxy Toolkit</title>
+<meta name="claude:search" content="Hexxy Toolkit is a small set of browser tools for modders and Discord users. It has a Discord webhook sender and checker, a Discord timestamp code maker, a decoder that turns Discord IDs into creation dates, an opt-in presence lookup, a server widget and invite checker, a generator for a status bot script, and a Unity bundle editor that opens a .unity3d file, replaces files inside it and saves a new bundle. Black and white interface with a white hexagon logo and an animated rain background that can be switched off.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#000;--panel:#0a0a0a;--well:#131313;--rule:#2c2c2c;--ink:#f3f3f3;--mute:#a1a1a1;--accent:#fff;--accent-soft:#1d1d1d;--on-accent:#000;--bad:#ff7b7b;
+--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scrollbar-width:thin}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:224px 1fr;max-width:1000px;margin:0 auto;min-height:100vh}
+nav{padding:28px 16px 24px 18px;border-right:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.01em;margin:0 0 22px 10px}
+.brand::before{content:'';width:18px;height:20px;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.grp{font-size:12px;font-weight:600;color:var(--mute);margin:20px 0 5px 10px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:4px;color:var(--mute);padding:7px 10px;font:14px var(--sans);cursor:pointer;transition:background .12s,color .12s}
+nav button:hover{color:var(--ink);background:var(--well)}
+nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:500;box-shadow:inset 2px 0 0 var(--accent)}
+main{padding:34px 40px 64px;min-width:0}
+section{display:none;max-width:660px}section.on{display:block}
+h1{font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.015em;margin:0 0 6px}
+h1[data-g]::before{content:attr(data-g);display:block;font-size:12px;font-weight:600;letter-spacing:0;color:var(--mute);margin-bottom:6px}
+.sub{color:var(--mute);font-size:14px;max-width:58ch;margin:0 0 8px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin:20px 0 6px}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:14px var(--mono);transition:border-color .12s}
+textarea:hover,input:hover,select:hover{border-color:var(--mute)}
+::placeholder{color:var(--mute);opacity:.7}
+input[type=file]{font:13px var(--sans);color:var(--ink);max-width:100%}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:4px;padding:9px 16px;font:500 13px var(--sans);cursor:pointer;transition:filter .12s,border-color .12s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:var(--panel);color:var(--ink);border-color:var(--rule)}
+.btn.alt:hover{border-color:var(--mute);filter:none}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.out{font:13px/1.6 var(--mono);background:var(--well);border:1px solid var(--rule);border-radius:4px;padding:11px 13px;word-break:break-all;white-space:pre-wrap;min-height:42px}
+.err{color:var(--bad)}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;max-width:60ch}
+.hex{width:26px;height:30px;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;color:#000;font:600 12px var(--mono)}
+.list{border:1px solid var(--rule);border-radius:4px;background:var(--panel);max-height:320px;overflow:auto;margin-top:8px;font:13px var(--mono);scrollbar-width:thin}
+.list>button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:9px 12px;font:inherit;text-align:left;cursor:pointer}
+.list>button:last-child{border-bottom:0}
+.list>button:hover{background:var(--accent-soft)}
+.sz{color:var(--mute);flex:none}
+@media (max-width:700px){.app{grid-template-columns:1fr}
+nav{border-right:0;border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:12px 12px 10px;scrollbar-width:none}
+.brand,.grp{display:none}nav button{width:auto;white-space:nowrap;flex:none}
+main{padding:22px 18px 56px}h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#rain-t{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2;padding:6px 12px;font-size:12px;background:var(--panel)}
+</style>
+</head>
+<body>
+<canvas id='rain' aria-hidden='true'></canvas>
+<button id='rain-t' class='btn alt' type='button'>Rain: on</button>
+<div class="app">
+<nav id="nav"><div class="brand">Hexxy Toolkit</div></nav>
+<main>
+
+<section id="hook"><h1>Discord webhook sender</h1><p class="sub">Send a message or embed to a channel through its webhook.</p>
+<label for="w-url">Webhook URL</label><input type="text" id="w-url" placeholder="https://discord.com/api/webhooks/..." spellcheck="false" autocomplete="off">
+<div class="hint">Anyone with this URL can post to your channel. It stays in this page and is only sent to Discord.</div>
+<label>Posts as</label><div class="row" style="margin-top:0"><span class="hex">0x</span><strong>Hexxy Toolkit</strong></div>
+<div class="hint">The name and picture are fixed. The picture is hexxy-logo.png, which must sit next to this page when it is hosted.</div>
+<label for="w-msg">Message</label><textarea id="w-msg"></textarea>
+<label for="w-et">Embed title (optional)</label><input type="text" id="w-et">
+<label for="w-ed">Embed text (optional)</label><textarea id="w-ed" style="min-height:70px"></textarea>
+<div class="row"><label for="w-col" style="margin:0">Embed color</label><input type="color" id="w-col" value="#ffb020"><label style="margin:0 0 0 12px"><input type="checkbox" id="w-ping"> Allow @everyone and @here</label></div>
+<div class="row"><label for="w-times" style="margin:0">Send</label><input type="number" id="w-times" value="1" min="1" max="20" style="width:80px"><label for="w-delay" style="margin:0">times, waiting</label><input type="number" id="w-delay" value="2" min="1" max="60" step="0.5" style="width:80px"><span>seconds between sends</span></div>
+<div class="hint">Up to 20 sends, at least 1 second apart. If Discord rate limits the webhook, the sender waits and carries on.</div>
+<div class="row"><button class="btn" id="w-go">Send message</button><button class="btn alt" id="w-stop" style="display:none">Stop</button></div>
+<label>Result</label><div class="out" id="w-out"></div></section>
+
+<section id='unity'><h1>Unity bundle editor</h1><p class='sub'>Open a .unity3d bundle, replace files inside it and save a new .unity3d. Files stay in your browser and are never uploaded.</p>
+<label for='a-file'>A .unity3d file</label><input type='file' id='a-file'>
+<div class='row'><button class='btn' id='a-ok'>Confirm file</button></div>
+<div class='hint' id='a-info'>Choose a .unity3d file, or drop one anywhere on this page.</div>
+<div class='row' id='a-nav'></div>
+<label for='a-q'>Filter files</label><input type='text' id='a-q' placeholder='Type part of a file name'>
+<div class='list' id='a-list'></div>
+<label>Selected file</label><div class='row' id='a-act' style='margin-top:0'></div>
+<div class='out' id='a-view' style='max-height:340px;overflow:auto;margin-top:8px;white-space:pre;word-break:normal'>Nothing selected yet.</div></section>
+
+<section id='stamp'><h1>Discord timestamps</h1><p class='sub'>Make a timestamp that shows in each reader's own time zone.</p>
+<label for='t-dt'>Date and time</label><input type='datetime-local' id='t-dt'>
+<label>Codes to paste into Discord</label><div id='t-out'></div></section>
+
+<section id='snow'><h1>ID date decoder</h1><p class='sub'>Find out when a Discord user, server, channel or message was created from its ID.</p>
+<label for='s-in'>Discord ID</label><input type='text' id='s-in' placeholder='175928847299117063' spellcheck='false'>
+<label>Result</label><div class='out' id='s-out'>Enter an ID.</div></section>
+
+<section id='whinfo'><h1>Webhook checker</h1><p class='sub'>Check that a webhook still works and see which channel it posts to.</p>
+<label for='c-url'>Webhook URL</label><input type='text' id='c-url' placeholder='https://discord.com/api/webhooks/...' spellcheck='false' autocomplete='off'>
+<div class='row'><button class='btn' id='c-go'>Check webhook</button></div>
+<label>Result</label><div class='out' id='c-out'></div></section>
+
+<section id='lany'><h1>Presence lookup</h1><p class='sub'>Check the online status and devices of someone who opted in to Lanyard, a public presence service.</p>
+<label for='l-id'>Discord user ID</label><input type='text' id='l-id' placeholder='175928847299117063' spellcheck='false'>
+<div class='row'><button class='btn' id='l-go'>Look up</button></div>
+<div class='hint'>This only works for people who joined the Lanyard server themselves. It can't show which servers someone is in, and there is no data for anyone who hasn't opted in.</div>
+<label>Result</label><div class='out' id='l-out'></div></section>
+
+<section id='wid'><h1>Server widget</h1><p class='sub'>See who is online in a server, with no bot. This works for servers that have the widget turned on, and for any invite link.</p>
+<label for='w2-id'>Server ID</label><input type='text' id='w2-id' placeholder='Server ID (the server must have its widget enabled)' spellcheck='false'>
+<div class='row'><button class='btn' id='w2-go'>Show online members</button></div>
+<div class='out' id='w2-out' style='margin-top:10px'></div>
+<label for='w3-id'>Or an invite link</label><input type='text' id='w3-id' placeholder='https://discord.gg/abc123' spellcheck='false'>
+<div class='row'><button class='btn alt' id='w3-go'>Check invite</button></div>
+<div class='out' id='w3-out' style='margin-top:10px'></div>
+<div class='hint'>The widget lists online members and what they are playing, but not their devices. Servers choose to turn it on. Invites give a member count and an online count for any server you have a link to.</div></section>
+
+<section id='botgen'><h1>Status bot script</h1><p class='sub'>A small discord.js bot for a server you manage. It adds /status and /online commands that show who is online and on which device.</p>
+<div class='row'><button class='btn' id='b-copy'>Copy script</button><button class='btn alt' id='b-dl'>Download bot.js</button></div>
+<label>Setup</label><div class='out'>1. Make an application at discord.com/developers and add a bot.
+2. Turn on Presence Intent and Server Members Intent for the bot.
+3. Invite it to your server with the bot and applications.commands scopes.
+4. Run: npm install discord.js
+5. Run: DISCORD_TOKEN=your-token node bot.js</div>
+<div class='hint'>The token stays on your computer. Never put it in a web page. Discord reports desktop, mobile and web only, so it can't tell whether someone is on a VR headset.</div>
+<label>bot.js</label><pre class='out' id='b-show' style='max-height:340px;overflow:auto;white-space:pre;word-break:normal;margin:0'></pre>
+<script type='text/plain' id='b-src'>
+// Status bot for a server you manage.
+// 1. npm install discord.js
+// 2. Turn on Presence Intent and Server Members Intent for the bot in the developer portal
+// 3. Run: DISCORD_TOKEN=your-token node bot.js
+const { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes } = require('discord.js');
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences],
+});
+
+const commands = [
+  new SlashCommandBuilder()
+    .setName('status')
+    .setDescription("Show a member's status and devices")
+    .addUserOption(o => o.setName('member').setDescription('Member to check').setRequired(true)),
+  new SlashCommandBuilder()
+    .setName('online')
+    .setDescription('List members who are online and their devices'),
+].map(c => c.toJSON());
+
+const devices = p => (p && p.clientStatus ? Object.keys(p.clientStatus).join(', ') : 'none');
+
+client.once('ready', async () => {
+  const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
+  await rest.put(Routes.applicationCommands(client.user.id), { body: commands });
+  console.log('Ready as ' + client.user.tag);
+});
+
+client.on('interactionCreate', async i => {
+  if (!i.isChatInputCommand() || !i.guild) return;
+
+  if (i.commandName === 'status') {
+    const m = await i.guild.members.fetch(i.options.getUser('member').id);
+    const p = m.presence;
+    await i.reply({ content: `${m.displayName}: ${p ? p.status : 'offline'} (devices: ${devices(p)})`, ephemeral: true });
+  }
+
+  if (i.commandName === 'online') {
+    await i.guild.members.fetch({ withPresences: true });
+    const rows = i.guild.members.cache
+      .filter(m => !m.user.bot && m.presence && m.presence.status !== 'offline')
+      .map(m => `${m.displayName}: ${m.presence.status} (${devices(m.presence)})`);
+    await i.reply(rows.slice(0, 40).join('\n') || 'Nobody is online.');
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);
+</script></section>
+
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const tools=[["hook","Discord webhook"],["stamp","Timestamps"],["snow","ID date decoder"],["whinfo","Webhook checker"],["lany","Presence lookup"],["wid","Server widget"],["botgen","Status bot script"],["unity","Bundle editor"]];
+const groups={hook:"Discord",unity:"Unity"};
+const nav=$("nav");
+function show(id){
+  tools.forEach(([t])=>{$(t).classList.toggle("on",t===id)});
+  {let cur="";const gm={};tools.forEach(([t])=>{if(groups[t])cur=groups[t];gm[t]=cur});const h1=$(id).querySelector("h1");if(h1)h1.dataset.g=gm[id]}
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===id));
+  if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+}
+tools.forEach(([id,name])=>{if(groups[id]){const g=document.createElement("div");g.className="grp";g.textContent=groups[id];nav.appendChild(g)}const b=document.createElement("button");b.textContent=name;b.dataset.t=id;b.onclick=()=>show(id);nav.appendChild(b)});
+const startId=tools.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"hook";
+show(startId);
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(tools.some(t=>t[0]===h))show(h)});
+
+const out=(id,t,bad)=>{const e=$(id);e.textContent=t;e.classList.toggle("err",!!bad)};
+document.addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.copy;if(!id)return;
+  const btn=e.target,old=btn.textContent;
+  navigator.clipboard.writeText($(id).textContent).then(()=>{btn.textContent="Copied"},()=>{btn.textContent="Copy failed"}).finally(()=>setTimeout(()=>btn.textContent=old,1200))});
+
+// Discord webhook
+let stopFlag=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$("w-stop").onclick=()=>{stopFlag=true};
+$("w-go").onclick=async()=>{
+  const url=$("w-url").value.trim();
+  if(!/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(url))return out("w-out","That is not a Discord webhook URL. It looks like https://discord.com/api/webhooks/ID/TOKEN.",1);
+  const msg=$("w-msg").value,et=$("w-et").value.trim(),ed=$("w-ed").value.trim();
+  if(!msg.trim()&&!et&&!ed)return out("w-out","Add a message or an embed first.",1);
+  const body={};
+  if(msg.trim())body.content=msg;
+  body.username="Hexxy Toolkit";
+  if(location.protocol==="https:")body.avatar_url=new URL("hexxy-logo.png",location.href).href;
+  if(et||ed)body.embeds=[{title:et||undefined,description:ed||undefined,color:parseInt($("w-col").value.slice(1),16)}];
+  if(!$("w-ping").checked)body.allowed_mentions={parse:[]};
+  const total=Math.max(1,Math.min(20,Math.floor(+$("w-times").value)||1));
+  const delay=Math.max(1,Math.min(60,+$("w-delay").value||1))*1000;
+  stopFlag=false;$("w-go").disabled=true;$("w-stop").style.display="";
+  let sent=0;
+  try{
+    for(let i=0;i<total&&!stopFlag;i++){
+      out("w-out",`Sending ${i+1} of ${total}...`);
+      const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(r.status===429){const j=await r.json().catch(()=>({}));const wait=Math.ceil((j.retry_after||2)*1000);out("w-out",`Rate limited. Waiting ${Math.ceil(wait/1000)} seconds...`);await sleep(wait);i--;continue}
+      if(!r.ok){out("w-out",`Discord rejected message ${i+1} (status ${r.status}). Sent ${sent} of ${total}. Check that the webhook still exists.`,1);return}
+      sent++;
+      if(i<total-1&&!stopFlag){out("w-out",`Sent ${sent} of ${total}. Next one in ${delay/1000} seconds...`);await sleep(delay)}
+    }
+    out("w-out",stopFlag?`Stopped. Sent ${sent} of ${total}.`:`Done. Sent ${sent} of ${total}.`);
+  }catch{out("w-out","The request did not go through. Hosted previews block calls to other sites, so open this page from a downloaded copy or your own host.",1)}
+  finally{$("w-go").disabled=false;$("w-stop").style.display="none"}
+};
+
+// Unity bundle editor
+let items=[],bundle=null;
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const be32=(v,o)=>v.getUint32(o,false);
+const info=t=>{$('a-info').textContent=t};
+function lz4(src,size){const dst=new Uint8Array(size);let s=0,d=0;while(s<src.length){const t=src[s++];let n=t>>4;if(n===15){let b;do{b=src[s++];n+=b}while(b===255)}while(n--)dst[d++]=src[s++];if(s>=src.length)break;const off=src[s]|(src[s+1]<<8);s+=2;let m=t&15;if(m===15){let b;do{b=src[s++];m+=b}while(b===255)}m+=4;let q=d-off;while(m--)dst[d++]=dst[q++]}return dst}
+function render(){const q=$('a-q').value.toLowerCase(),box=$('a-list');box.textContent='';
+  items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,500).forEach(i=>{const b=document.createElement('button'),n=document.createElement('span'),s=document.createElement('span');
+    n.textContent=i.name;n.style.wordBreak='break-all';s.className='sz';s.textContent=(i.edited?'edited, ':'')+fmt(i.size);b.append(n,s);b.onclick=()=>pick(i);box.appendChild(b)});
+  if(!box.children.length)box.textContent='No files to show.'}
+$('a-q').oninput=render;
+function saveBar(){const n=$('a-nav');n.textContent='';if(!bundle)return;const b=document.createElement('button');b.className='btn';
+  b.textContent='Save .unity3d'+(items.some(i=>i.edited)?' with edits':'');b.onclick=save;n.appendChild(b)}
+async function openBundle(u8,name){
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=0;
+  const str=()=>{let s='';while(u8[p])s+=String.fromCharCode(u8[p++]);p++;return s};
+  if(str()!=='UnityFS')throw new Error('This is not a UnityFS bundle.');
+  const ver=be32(v,p);p+=4;const uv=str(),rev=str();p+=8;
+  const cs=be32(v,p),us=be32(v,p+4),fl=be32(v,p+8);p+=12;
+  if(ver>=7)p=(p+15)&~15;
+  let comp;if(fl&0x80)comp=u8.subarray(u8.length-cs);else{comp=u8.subarray(p,p+cs);p+=cs;if(fl&0x200)p=(p+15)&~15}
+  const unpack=(raw,type,size)=>{if(type===0)return raw;if(type===2||type===3)return lz4(raw,size);throw new Error('This bundle uses LZMA compression, which this tool cannot unpack yet.')};
+  const meta=unpack(comp,fl&63,us);
+  const iv=new DataView(meta.buffer,meta.byteOffset,meta.byteLength);let q=16;
+  const bc=be32(iv,q);q+=4;const blocks=[];
+  for(let k=0;k<bc;k++){blocks.push({u:be32(iv,q),c:be32(iv,q+4),f:iv.getUint16(q+8,false)});q+=10}
+  const nc=be32(iv,q);q+=4;const nodes=[];
+  for(let k=0;k<nc;k++){const off=Number(iv.getBigInt64(q,false)),size=Number(iv.getBigInt64(q+8,false)),nf=be32(iv,q+16);q+=20;let s='';while(meta[q])s+=String.fromCharCode(meta[q++]);q++;nodes.push({name:s,size,off,flags:nf})}
+  const total=blocks.reduce((a,b)=>a+b.u,0);
+  if(total>1.5e9)throw new Error('This bundle is too large to unpack in the browser.');
+  const data=new Uint8Array(total);let o=0;
+  for(const b of blocks){data.set(unpack(u8.subarray(p,p+b.c),b.f&63,b.u),o);p+=b.c;o+=b.u}
+  items=nodes.map(n=>({name:n.name,size:n.size,flags:n.flags,bytes:data.subarray(n.off,n.off+n.size)}));
+  bundle={ver,uv,rev,name:name||'data.unity3d'};
+  info('Unity bundle: format '+ver+', Unity '+uv+', '+nodes.length+' files, '+fmt(total)+' unpacked.');
+  saveBar();render();$('a-act').textContent='';$('a-view').textContent='Unpacked '+nodes.length+' files. Pick one from the list above.';
+}
+function save(){
+  const enc=new TextEncoder(),names=items.map(i=>enc.encode(i.name)),uvb=enc.encode(bundle.uv),revb=enc.encode(bundle.rev);
+  const dataLen=items.reduce((a,i)=>a+i.bytes.length,0),infoLen=34+names.reduce((a,n)=>a+21+n.length,0);
+  const hl=8+4+uvb.length+1+revb.length+1+8+12,pad=bundle.ver>=7?((hl+15)&~15)-hl:0,total=hl+pad+infoLen+dataLen;
+  const out=new Uint8Array(total),v=new DataView(out.buffer);let p=8;
+  out.set(enc.encode('UnityFS'),0);
+  v.setUint32(p,bundle.ver);p+=4;out.set(uvb,p);p+=uvb.length+1;out.set(revb,p);p+=revb.length+1;
+  v.setBigInt64(p,BigInt(total));p+=8;v.setUint32(p,infoLen);v.setUint32(p+4,infoLen);v.setUint32(p+8,0x40);p+=12+pad;
+  p+=16;v.setInt32(p,1);p+=4;v.setUint32(p,dataLen);v.setUint32(p+4,dataLen);v.setUint16(p+8,0);p+=10;
+  v.setInt32(p,items.length);p+=4;let off=0;
+  items.forEach((it,k)=>{v.setBigInt64(p,BigInt(off));v.setBigInt64(p+8,BigInt(it.bytes.length));v.setUint32(p+16,it.flags);p+=20;out.set(names[k],p);p+=names[k].length+1;off+=it.bytes.length});
+  items.forEach(it=>{out.set(it.bytes,p);p+=it.bytes.length});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download=bundle.name.replace(/\.unity3d$/i,'')+'-edited.unity3d';a.click();
+  info('Saved '+a.download+' ('+fmt(total)+'). The new bundle is stored without compression, so it is larger than the original.');
+}
+async function pick(i){
+  const act=$('a-act'),v=$('a-view');act.textContent='';const u8=i.bytes;
+  const add=(t,fn,main)=>{const b=document.createElement('button');b.className='btn'+(main?'':' alt');b.textContent=t;b.onclick=fn;act.appendChild(b)};
+  const hex=()=>{let s=i.name+' ('+fmt(u8.length)+(u8.length>4096?', first 4 KB shown':'')+')\n\n';
+    for(let o=0;o<Math.min(u8.length,4096);o+=16){const r=[...u8.subarray(o,o+16)];s+=o.toString(16).padStart(8,'0')+'  '+r.map(b=>b.toString(16).padStart(2,'0')).join(' ').padEnd(47)+'  '+r.map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('')+'\n'}
+    v.textContent=s};
+  const strs=()=>{const found=[];let cur='';const end=Math.min(u8.length,8e6);
+    for(let k=0;k<end&&found.length<400;k++){const b=u8[k];if(b>31&&b<127)cur+=String.fromCharCode(b);else{if(cur.length>=6)found.push(cur);cur=''}}
+    if(cur.length>=6)found.push(cur);v.textContent=found.length?found.join('\n'):'No readable strings found.'};
+  const txt=()=>{v.textContent=new TextDecoder().decode(u8.subarray(0,100000))};
+  const ext=i.name.split('.').pop().toLowerCase(),isImg=['png','jpg','jpeg','gif','webp'].includes(ext);
+  const img=()=>{v.textContent='';const im=new Image();im.src=URL.createObjectURL(new Blob([u8]));im.style.maxWidth='100%';v.appendChild(im)};
+  add('Hex',hex);add('Strings',strs);add('Text',txt);if(isImg)add('Image',img);
+  add('Download file',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8]));a.download=i.name.split('/').pop();a.click()});
+  add('Replace with file',()=>{const inp=document.createElement('input');inp.type='file';
+    inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{i.bytes=new Uint8Array(await f.arrayBuffer());i.size=i.bytes.length;i.edited=true;saveBar();render();pick(i);info('Replaced '+i.name+' with '+f.name+'. Press Save .unity3d to get the edited bundle.')}catch(err){info('Could not read that file: '+err.message)}};inp.click()},true);
+  isImg?img():hex();
+}
+async function loadFile(f){
+  if(!f){info('The page did not receive a file. If this keeps happening, use the downloaded copy of this page.');return}
+  info('Reading '+f.name+'...');$('a-view').textContent='Reading the file...';$('a-act').textContent='';bundle=null;saveBar();
+  try{const buf=new Uint8Array(await f.arrayBuffer());
+    if(buf[0]===0x50&&buf[1]===0x4b)throw new Error('This tool only opens .unity3d bundles. Pull data.unity3d out of the APK on a computer and open that.');
+    await openBundle(buf,f.name)}
+  catch(err){info('Could not open this file: '+err.message);$('a-view').textContent='Could not open this file: '+err.message}
+}
+$('a-file').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('a-ok').onclick=()=>{const f=$('a-file').files[0];if(!f){info('No file chosen yet. Press Choose file, pick your .unity3d file, then press Confirm file.');return}loadFile(f)};
+['dragover','drop'].forEach(t=>document.addEventListener(t,e=>{if(!$('unity').classList.contains('on'))return;e.preventDefault();if(t==='drop')loadFile(e.dataTransfer.files[0])}));
+addEventListener('error',e=>info('Page error: '+e.message));
+
+// Discord timestamps, snowflakes, webhook checker
+function copyTxt(t,btn){const old=btn.textContent;navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Copy failed'}).finally(()=>setTimeout(()=>{btn.textContent=old},1200))}
+(function(){
+  const dt=$('t-dt'),box=$('t-out');
+  const now=new Date();now.setSeconds(0,0);dt.value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const styles=[['t',{timeStyle:'short'}],['T',{timeStyle:'medium'}],['d',{dateStyle:'short'}],['D',{dateStyle:'long'}],['f',{dateStyle:'long',timeStyle:'short'}],['F',{dateStyle:'full',timeStyle:'short'}]];
+  function rel(ms){const s=(ms-Date.now())/1000,a=Math.abs(s),r=new Intl.RelativeTimeFormat('en',{numeric:'auto'});
+    const u=[[60,'second',1],[3600,'minute',60],[86400,'hour',3600],[2592000,'day',86400],[31536000,'month',2592000],[Infinity,'year',31536000]];
+    for(const [lim,name,div] of u)if(a<lim)return r.format(Math.round(s/div),name)}
+  function draw(){box.textContent='';const d=new Date(dt.value);if(isNaN(d)){box.textContent='Pick a date and time.';return}
+    const sec=Math.floor(d/1000);
+    [...styles.map(([c,o])=>[c,new Intl.DateTimeFormat(undefined,o).format(d)]),['R',rel(d.getTime())]].forEach(([c,text])=>{
+      const code='<t:'+sec+':'+c+'>',row=document.createElement('div'),o=document.createElement('div'),b=document.createElement('button');
+      row.className='row';o.className='out';o.style.flex='1';o.textContent=code+'   '+text;
+      b.className='btn alt';b.textContent='Copy';b.onclick=()=>copyTxt(code,b);row.append(o,b);box.appendChild(row)})}
+  dt.oninput=draw;draw();
+})();
+$('s-in').oninput=()=>{const v=$('s-in').value.trim();if(!v)return out('s-out','Enter an ID.');
+  if(!/^[0-9]{15,21}$/.test(v))return out('s-out','A Discord ID is 15 to 21 digits.',1);
+  const id=BigInt(v),d=new Date(Number((id>>22n)+1420070400000n));
+  if(isNaN(d))return out('s-out','This number is too large to be a Discord ID.',1);
+  out('s-out','Created: '+d.toUTCString()+'\nIn your time: '+d.toLocaleString()+'\nWorker: '+Number((id&0x3E0000n)>>17n)+'\nProcess: '+Number((id&0x1F000n)>>12n)+'\nIncrement: '+Number(id&0xFFFn))};
+$('c-go').onclick=async()=>{const url=$('c-url').value.trim();
+  if(!/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(url))return out('c-out','That is not a Discord webhook URL. It looks like https://discord.com/api/webhooks/ID/TOKEN.',1);
+  out('c-out','Checking...');
+  try{const r=await fetch(url);
+    if(r.status===404||r.status===401)return out('c-out','This webhook does not exist or was deleted.',1);
+    if(!r.ok)return out('c-out','Discord answered with status '+r.status+'.',1);
+    const j=await r.json();out('c-out','Working.\nName: '+j.name+'\nChannel ID: '+j.channel_id+'\nServer ID: '+j.guild_id+'\nWebhook ID: '+j.id)}
+  catch{out('c-out','The request did not go through. Hosted previews block calls to other sites, so open this page from a downloaded copy or your own host.',1)}};
+
+// Presence lookup and bot script
+$('l-go').onclick=async()=>{const id=$('l-id').value.trim();
+  if(!/^[0-9]{15,21}$/.test(id))return out('l-out','A Discord ID is 15 to 21 digits.',1);
+  out('l-out','Looking up...');
+  try{const r=await fetch('https://api.lanyard.rest/v1/users/'+id),j=await r.json();
+    if(!j.success)return out('l-out',j.error&&j.error.code==='user_not_monitored'?'No data. This person has not joined the Lanyard server, so their presence is not shared.':'Lanyard could not find this user.',1);
+    const d=j.data,dev=[d.active_on_discord_desktop&&'desktop',d.active_on_discord_mobile&&'mobile',d.active_on_discord_web&&'web',d.active_on_discord_embedded&&'embedded (console or similar)'].filter(Boolean);
+    const names={online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline'},acts=(d.activities||[]).filter(a=>a.type!==4).map(a=>a.name);
+    out('l-out',(d.discord_user?d.discord_user.username:id)+'\nStatus: '+(names[d.discord_status]||d.discord_status)+'\nDevices: '+(dev.join(', ')||'none')+'\nActivity: '+(acts.join(', ')||'none'))}
+  catch{out('l-out','The request did not go through. Hosted previews block calls to other sites, so open this page from a downloaded copy or your own host.',1)}};
+const botSrc=$('b-src').textContent.trim()+'\n';$('b-show').textContent=botSrc;
+$('b-copy').onclick=e=>copyTxt(botSrc,e.target);
+$('b-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([botSrc],{type:'text/javascript'}));a.download='bot.js';a.click()};
+
+// Server widget and invite checker
+$('w2-go').onclick=async()=>{const id=$('w2-id').value.trim();
+  if(!/^[0-9]{15,21}$/.test(id))return out('w2-out','A server ID is 15 to 21 digits.',1);
+  out('w2-out','Looking up...');
+  try{const r=await fetch('https://discord.com/api/guilds/'+id+'/widget.json');
+    if(r.status===403)return out('w2-out','This server has its widget turned off. A server admin can turn it on in Server Settings, then Widget.',1);
+    if(!r.ok)return out('w2-out','Discord could not find this server (status '+r.status+').',1);
+    const j=await r.json(),m=j.members||[],lines=m.map(x=>x.username+': '+x.status+(x.game?' (playing '+x.game.name+')':''));
+    out('w2-out',j.name+'\nOnline now: '+(j.presence_count??m.length)+'\n\n'+(lines.join('\n')||'No members are listed.')+(j.presence_count>m.length?'\n\nThe widget only lists the first '+m.length+' members.':''))}
+  catch{out('w2-out','The request did not go through. Hosted previews block calls to other sites, so open this page from a downloaded copy or your own host.',1)}};
+$('w3-go').onclick=async()=>{const code=$('w3-id').value.trim().split('/').pop();
+  if(!/^[A-Za-z0-9-]{2,32}$/.test(code))return out('w3-out','Paste an invite link or code, like discord.gg/abc123.',1);
+  out('w3-out','Looking up...');
+  try{const r=await fetch('https://discord.com/api/v10/invites/'+code+'?with_counts=true');
+    if(!r.ok)return out('w3-out','This invite is invalid or has expired.',1);
+    const j=await r.json(),g=j.guild||{};
+    out('w3-out',(g.name||'Unknown server')+'\nMembers: about '+j.approximate_member_count+'\nOnline now: about '+j.approximate_presence_count+(j.channel?'\nInvite channel: #'+j.channel.name:''))}
+  catch{out('w3-out','The request did not go through. Hosted previews block calls to other sites, so open this page from a downloaded copy or your own host.',1)}};
+
+// Rain background
+try{(function(){
+  const cv=$('rain'),ctx=cv.getContext&&cv.getContext('2d'),btn=$('rain-t');if(!ctx)return;
+  let W=0,H=0,drops=[],splashes=[],on=true,raf=0,last=0,flash=0,nextFlash=0;
+  try{if(localStorage.getItem('hexxy-rain')==='off')on=false}catch{}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
+  const wind=.22;
+  const mk=rand=>{const z=Math.random();return{x:Math.random()*(W+240)-120,y:rand?Math.random()*H:-40,z,len:10+z*28,v:430+z*780,a:.07+z*.26,w:.6+z*.9}};
+  function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    drops=Array.from({length:Math.min(260,Math.round(W*H/7000))},()=>mk(true))}
+  function frame(t){
+    const dt=Math.min(.05,(t-last)/1000||.016);last=t;
+    ctx.clearRect(0,0,W,H);
+    if(t>nextFlash){if(nextFlash)flash=.05;nextFlash=t+20000+Math.random()*25000}
+    if(flash>.002){ctx.fillStyle='rgba(255,255,255,'+flash+')';ctx.fillRect(0,0,W,H);flash*=Math.pow(.02,dt)}
+    ctx.lineCap='round';
+    for(const d of drops){
+      d.y+=d.v*dt;d.x+=d.v*dt*wind;
+      if(d.y>H){if(d.z>.55&&splashes.length<40&&Math.random()<.5)splashes.push({x:d.x,r:1,a:d.a*1.6});Object.assign(d,mk(false));d.x=Math.random()*(W+240)-240}
+      ctx.strokeStyle='rgba(255,255,255,'+d.a+')';ctx.lineWidth=d.w;
+      ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-d.len*wind,d.y-d.len);ctx.stroke()}
+    splashes=splashes.filter(s=>{s.r+=dt*46;s.a-=dt*1.1;if(s.a<=0)return false;
+      ctx.strokeStyle='rgba(255,255,255,'+s.a+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(s.x,H-2,s.r,s.r*.28,0,0,Math.PI*2);ctx.stroke();return true});
+    if(on)raf=requestAnimationFrame(frame)}
+  function apply(){btn.textContent='Rain: '+(on?'on':'off');cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);if(on){last=performance.now();raf=requestAnimationFrame(frame)}}
+  btn.onclick=()=>{on=!on;try{localStorage.setItem('hexxy-rain',on?'on':'off')}catch{}apply()};
+  addEventListener('resize',size);size();apply();
+})()}catch(err){}
+</script>
+</body>
+</html>
